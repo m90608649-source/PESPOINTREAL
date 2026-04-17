@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming Zone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',Arial,sans-serif;background:#0f172a;color:#fff;padding:15px;min-height:100vh}
+        .app{max-width:1400px;margin:0 auto}
+        .header{background:#1e293b;padding:10px 20px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:15px}
+        .logo{display:flex;align-items:center}
+        .logo-img{width:180px;height:70px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#1e293b}
+        .logo-img img{width:100%;height:100%;object-fit:contain}
+        .admin-btn{background:#334155;color:#fff;padding:12px 24px;border-radius:30px;border:none;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px}
+        .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:15px;margin-bottom:20px}
+        .stat-card{background:#1e293b;padding:18px;border-radius:16px;display:flex;align-items:center;gap:12px}
+        .stat-icon{width:45px;height:45px;background:#6366f1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+        .stat-info p{color:#94a3b8;font-size:12px;margin-bottom:3px}
+        .stat-info h3{font-size:22px}
+        .main-grid{display:grid;grid-template-columns:1.2fr 0.8fr;gap:20px;margin-bottom:20px}
+        .panel{background:#1e293b;border-radius:20px;overflow:hidden}
+        .panel-header{padding:16px 20px;background:#0f172a;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+        .panel-header h2{font-size:18px;display:flex;align-items:center;gap:10px}
+        .panel-body{padding:20px;max-height:450px;overflow-y:auto}
+        .form-group{margin-bottom:18px}
+        .form-group label{display:block;margin-bottom:6px;color:#94a3b8;font-size:13px;font-weight:600}
+        .form-group input,.form-group select{width:100%;padding:14px;background:#0f172a;border:2px solid #334155;border-radius:12px;color:#fff;font-size:15px}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .price-preview{background:#10b98122;border:2px solid #10b98155;border-radius:14px;padding:16px;text-align:center;margin:15px 0}
+        .price-preview .amount{font-size:36px;font-weight:800;color:#10b981;display:block}
+        .btn-primary{width:100%;padding:16px;background:#6366f1;border:none;border-radius:14px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+        .btn-secondary{width:100%;padding:14px;background:#334155;border:none;border-radius:14px;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+        .btn-danger{background:#ef4444;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;cursor:pointer;width:100%}
+        .btn-success{background:#10b981;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;cursor:pointer}
+        .btn-warning{background:#f59e0b;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12px}
+        .session-item{background:#0f172a;border-radius:14px;padding:18px;margin-bottom:12px}
+        .session-header{display:flex;justify-content:space-between;margin-bottom:12px}
+        .session-console{font-size:18px;font-weight:700;color:#6366f1}
+        .timer-display{font-family:monospace;font-size:32px;font-weight:700;text-align:center;margin:15px 0;color:#10b981}
+        .session-details{display:flex;justify-content:space-between;margin:15px 0}
+        .btn-end{background:#ef4444;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;cursor:pointer;width:100%}
+        .transaction-item{display:flex;justify-content:space-between;padding:14px;background:#0f172a;border-radius:12px;margin-bottom:8px}
+        .txn-amount{font-size:20px;font-weight:800;color:#10b981}
+        .txn-pending{color:#f59e0b !important}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000000e6;justify-content:center;align-items:center;z-index:1000}
+        .modal.active{display:flex}
+        .modal-content{background:#1e293b;border-radius:24px;width:90%;max-width:650px;max-height:90vh;overflow:auto}
+        .modal-header{display:flex;justify-content:space-between;padding:20px;border-bottom:1px solid #334155}
+        .modal-header h3{font-size:20px}
+        .close-btn{background:none;border:none;color:#fff;font-size:26px;cursor:pointer}
+        .modal-body{padding:20px}
+        .modal-footer{padding:20px;border-top:1px solid #334155;display:flex;gap:12px}
+        .toast{position:fixed;bottom:30px;right:30px;background:#10b981;color:#fff;padding:15px 25px;border-radius:12px;font-weight:700;display:flex;align-items:center;gap:10px;transform:translateX(400px);transition:0.3s;z-index:2000}
+        .toast.show{transform:translateX(0)}
+        .toast.error{background:#ef4444}
+        .empty-state{text-align:center;padding:40px;color:#94a3b8}
+        hr{margin:20px 0;border-color:#334155}
+        h4{margin-bottom:15px;color:#94a3b8}
+        .bill-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #334155}
+        .bill-total{display:flex;justify-content:space-between;padding:15px 0 0;margin-top:10px;border-top:2px solid #334155;font-size:24px;font-weight:800;color:#10b981}
+        .payment-status{display:flex;gap:20px;margin:15px 0;padding:15px;background:#0f172a;border-radius:12px}
+        .payment-status label{display:flex;align-items:center;gap:8px;cursor:pointer}
+        .payment-status input[type="radio"]{width:18px;height:18px;cursor:pointer}
+        .pending-badge{background:#f59e0b;color:#000;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px}
+        .paid-badge{background:#10b981;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px}
+        .tab-container{display:flex;gap:5px;margin-bottom:20px;background:#0f172a;padding:5px;border-radius:12px;flex-wrap:wrap}
+        .tab-btn{flex:1;padding:10px;background:transparent;border:none;color:#94a3b8;font-weight:600;cursor:pointer;border-radius:8px;font-size:12px}
+        .tab-btn.active{background:#6366f1;color:#fff}
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+        .console-list,.discount-list{background:#0f172a;border-radius:12px;padding:10px;margin-bottom:15px}
+        .console-item,.package-item,.discount-item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#1e293b;border-radius:10px;margin-bottom:8px}
+        .add-form{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+        .add-form input{flex:1;min-width:120px;padding:12px;background:#0f172a;border:2px solid #334155;border-radius:10px;color:#fff}
+        .icon-btn{background:none;border:none;color:#ef4444;cursor:pointer;font-size:16px}
+        .icon-btn-edit{background:none;border:none;color:#f59e0b;cursor:pointer;font-size:14px;margin-right:8px}
+        .icon-btn-paid{background:none;border:none;color:#10b981;cursor:pointer;font-size:14px;margin-right:8px}
+        .member-badge{background:#6366f1;padding:2px 10px;border-radius:30px;font-size:11px;margin-left:10px}
+        .discount-badge{background:#f59e0b;padding:2px 10px;border-radius:30px;font-size:11px;margin-left:5px}
+        .logo-upload-area{display:flex;align-items:center;gap:15px;margin-bottom:15px;flex-wrap:wrap}
+        .file-input{display:none}
+        .file-label{background:#334155;padding:10px 20px;border-radius:10px;cursor:pointer}
+        .chart-container{background:#0f172a;border-radius:14px;padding:20px;margin-bottom:20px}
+        .graph-controls{display:flex;gap:10px;margin-bottom:15px}
+        .graph-btn{background:#334155;border:none;color:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:13px}
+        .graph-btn.active{background:#6366f1}
+        .statement-table{width:100%;border-collapse:collapse}
+        .statement-table th,.statement-table td{padding:12px;text-align:left;border-bottom:1px solid #334155}
+        .statement-table th{color:#94a3b8;font-size:13px}
+        .export-btn{background:#10b981;color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;margin-left:10px}
+        .discount-input-group{display:flex;align-items:center;gap:10px;margin:15px 0}
+        .discount-input-group input{flex:1;padding:14px;background:#0f172a;border:2px solid #334155;border-radius:12px;color:#fff;font-size:15px}
+        .discount-input-group span{color:#94a3b8}
+        .loading-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:#0f172a;display:flex;justify-content:center;align-items:center;z-index:3000}
+        .loading-spinner{width:50px;height:50px;border:4px solid #334155;border-top-color:#6366f1;border-radius:50%;animation:spin 1s linear infinite}
+        .action-buttons{display:flex;gap:5px}
+        .status-filter{display:flex;gap:10px;margin-left:15px}
+        .status-filter-btn{padding:5px 12px;background:#334155;border:none;border-radius:20px;color:#fff;cursor:pointer;font-size:12px}
+        .status-filter-btn.active{background:#6366f1}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        @media(max-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}.logo-img{width:140px;height:55px}}
+        @media(max-width:480px){.stats-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.logo-img{width:120px;height:50px}}
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
+    <div class="app">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-img" id="logoPreview"></div>
+            </div>
+            <button class="admin-btn" id="adminBtn"><i class="fas fa-cog"></i> Admin Panel</button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-rupee-sign"></i></div><div class="stat-info"><p>Today (Paid)</p><h3 id="todaySales">₹0</h3></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-gamepad"></i></div><div class="stat-info"><p>Active</p><h3 id="activeCount">0</h3></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><p>Pending</p><h3 id="pendingAmount">₹0</h3></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-wallet"></i></div><div class="stat-info"><p>Total</p><h3 id="totalRevenue">₹0</h3></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-info"><p>This Month</p><h3 id="monthRevenue">₹0</h3></div></div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header"><h2><i class="fas fa-play-circle"></i> Active Sessions</h2></div>
+                <div class="panel-body" id="activeSessionsList"><div class="empty-state"><i class="fas fa-gamepad"></i><p>No active sessions</p></div></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h2><i class="fas fa-plus-circle"></i> New Session</h2></div>
+                <div class="panel-body">
+                    <div class="form-group"><label><i class="fas fa-user"></i> Player Name</label><input type="text" id="playerName" placeholder="Enter name" autocomplete="off"></div>
+                    <div class="form-group"><label><i class="fas fa-tag"></i> Customer Type</label><select id="customerType"><option value="walkin">Walk-in</option><option value="monthly">Monthly Member</option></select></div>
+                    <div class="form-row">
+                        <div class="form-group"><label><i class="fas fa-tv"></i> Console</label><select id="consoleSelect"></select></div>
+                        <div class="form-group"><label><i class="fas fa-users"></i> Mode</label><select id="modeSelect"><option value="single">Single</option><option value="multi">Multiplayer</option></select></div>
+                    </div>
+                    <div class="price-preview"><span>Rate</span><span class="amount" id="ratePerMinDisplay">₹3.33/min</span></div>
+                    <button class="btn-primary" id="startSessionBtn"><i class="fas fa-play"></i> Start Session</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-history"></i> Today's Transactions</h2>
+                <div class="status-filter">
+                    <button class="status-filter-btn active" data-filter="all">All</button>
+                    <button class="status-filter-btn" data-filter="paid">Paid</button>
+                    <button class="status-filter-btn" data-filter="pending">Pending</button>
+                </div>
+            </div>
+            <div class="panel-body" id="transactionsList"><div class="empty-state"><i class="fas fa-receipt"></i><p>No transactions</p></div></div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3><i class="fas fa-lock"></i> Admin Panel</h3><button class="close-btn">&times;</button></div>
+            <div class="modal-body">
+                <div id="loginSection">
+                    <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="Enter password"></div>
+                    <button class="btn-primary" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+                </div>
+                <div id="adminPanel" style="display:none">
+                    <div class="tab-container">
+                        <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+                        <button class="tab-btn" data-tab="rates">Rates</button>
+                        <button class="tab-btn" data-tab="discounts">Discounts</button>
+                        <button class="tab-btn" data-tab="consoles">Consoles</button>
+                        <button class="tab-btn" data-tab="monthly">Monthly</button>
+                        <button class="tab-btn" data-tab="statements">Transactions</button>
+                        <button class="tab-btn" data-tab="branding">Logo</button>
+                        <button class="tab-btn" data-tab="settings">Settings</button>
+                    </div>
+                    
+                    <!-- Dashboard -->
+                    <div class="tab-content active" id="dashboardTab">
+                        <h4><i class="fas fa-chart-pie"></i> Revenue Overview</h4>
+                        <div class="graph-controls">
+                            <button class="graph-btn active" data-period="daily">Daily</button>
+                            <button class="graph-btn" data-period="weekly">Weekly</button>
+                            <button class="graph-btn" data-period="monthly">Monthly</button>
+                            <button class="graph-btn" data-period="yearly">Yearly</button>
+                        </div>
+                        <div class="chart-container"><canvas id="revenueChart"></canvas></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px">
+                            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><p>Total Customers</p><h3 id="totalCustomers">0</h3></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><p>Avg Session</p><h3 id="avgDuration">0m</h3></div></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rates -->
+                    <div class="tab-content" id="ratesTab">
+                        <h4><i class="fas fa-user"></i> Walk-in Rates (₹/min)</h4>
+                        <div class="form-group"><label>Single Player</label><input type="number" id="singleRate" step="0.5"></div>
+                        <div class="form-group"><label>Multiplayer</label><input type="number" id="multiRate" step="0.5"></div>
+                        <button class="btn-primary" id="saveRatesBtn"><i class="fas fa-save"></i> Save Rates</button>
+                    </div>
+                    
+                    <!-- Discounts -->
+                    <div class="tab-content" id="discountsTab">
+                        <h4><i class="fas fa-clock"></i> Hours Based Discounts</h4>
+                        <div class="discount-list" id="discountList"></div>
+                        <div class="add-form">
+                            <input type="text" id="discountName" placeholder="Discount name">
+                            <input type="number" id="discountHours" placeholder="Min Hours">
+                            <input type="number" id="discountPercent" placeholder="Discount %">
+                            <button class="btn-success" id="addDiscountBtn"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Consoles -->
+                    <div class="tab-content" id="consolesTab">
+                        <h4><i class="fas fa-tv"></i> Consoles</h4>
+                        <div class="console-list" id="consoleListAdmin"></div>
+                        <div class="add-form"><input type="text" id="newConsoleName" placeholder="Console name"><button class="btn-success" id="addConsoleBtn"><i class="fas fa-plus"></i> Add</button></div>
+                    </div>
+                    
+                    <!-- Monthly -->
+                    <div class="tab-content" id="monthlyTab">
+                        <h4><i class="fas fa-calendar"></i> Monthly Packages</h4>
+                        <div id="monthlyPackageList"></div>
+                        <div class="add-form">
+                            <input type="text" id="packageName" placeholder="Name">
+                            <input type="number" id="packagePrice" placeholder="Price">
+                            <input type="number" id="packageHours" placeholder="Hours/day">
+                            <button class="btn-success" id="addPackageBtn"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Transactions (with Edit/Delete) -->
+                    <div class="tab-content" id="statementsTab">
+                        <h4><i class="fas fa-list"></i> All Transactions</h4>
+                        <div style="margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                            <select id="statementMonth" style="padding:10px;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#fff">
+                                <option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option>
+                                <option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option>
+                                <option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+                            </select>
+                            <select id="statementYear" style="padding:10px;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#fff"></select>
+                            <button class="export-btn" id="exportStatementBtn"><i class="fas fa-download"></i> Export CSV</button>
+                        </div>
+                        <div id="statementContent"></div>
+                    </div>
+                    
+                    <!-- Logo Only -->
+                    <div class="tab-content" id="brandingTab">
+                        <h4><i class="fas fa-image"></i> Upload Logo</h4>
+                        <div class="logo-upload-area">
+                            <div class="logo-img" id="adminLogoPreview" style="width:200px;height:80px;background:#1e293b"></div>
+                            <label class="file-label" for="logoUpload"><i class="fas fa-upload"></i> Choose Image</label>
+                            <input type="file" id="logoUpload" class="file-input" accept="image/*">
+                        </div>
+                        <p style="color:#94a3b8;font-size:12px;margin:10px 0">Upload your logo image (PNG/JPG recommended)</p>
+                        <button class="btn-primary" id="saveBrandingBtn"><i class="fas fa-save"></i> Save Logo</button>
+                        <button class="btn-secondary" id="removeLogoBtn" style="margin-top:10px"><i class="fas fa-trash"></i> Remove Logo</button>
+                    </div>
+                    
+                    <!-- Settings -->
+                    <div class="tab-content" id="settingsTab">
+                        <h4><i class="fas fa-key"></i> Change Password</h4>
+                        <input type="password" id="newPass" placeholder="New Password" style="width:100%;padding:12px;background:#0f172a;border:1px solid #334155;border-radius:10px;color:#fff;margin-bottom:10px">
+                        <input type="password" id="confirmPass" placeholder="Confirm" style="width:100%;padding:12px;background:#0f172a;border:1px solid #334155;border-radius:10px;color:#fff">
+                        <button class="btn-secondary" id="changePassBtn" style="margin-top:10px"><i class="fas fa-check"></i> Update</button>
+                        <hr>
+                        <h4 style="color:#ef4444"><i class="fas fa-exclamation-triangle"></i> Danger</h4>
+                        <button class="btn-danger" id="resetBtn"><i class="fas fa-trash"></i> Reset All Data</button>
+                        <button class="btn-secondary" id="logoutBtn" style="margin-top:10px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Transaction Modal -->
+    <div class="modal" id="editTransactionModal">
+        <div class="modal-content" style="max-width:500px">
+            <div class="modal-header"><h3><i class="fas fa-edit"></i> Edit Transaction</h3><button class="close-btn">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Player Name</label>
+                    <input type="text" id="editPlayerName">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Console</label>
+                        <input type="text" id="editConsole">
+                    </div>
+                    <div class="form-group">
+                        <label>Mode</label>
+                        <select id="editMode">
+                            <option value="single">Single</option>
+                            <option value="multi">Multiplayer</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rate (₹/min)</label>
+                        <input type="number" id="editRate" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Minutes</label>
+                        <input type="number" id="editMinutes">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Discount (₹)</label>
+                        <input type="number" id="editDiscount" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" id="editAmount">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="editDateTime">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editStatus">
+                            <option value="paid">Paid</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelEditBtn">Cancel</button>
+                <button class="btn-primary" id="saveEditBtn"><i class="fas fa-save"></i> Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bill Modal -->
+    <div class="modal" id="billModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3><i class="fas fa-receipt"></i> BILL INVOICE</h3><button class="close-btn">&times;</button></div>
+            <div class="modal-body" id="billContent"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="printBillBtn"><i class="fas fa-print"></i> Print</button>
+                <button class="btn-primary" id="saveBillBtn"><i class="fas fa-save"></i> Save Bill</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg">Success!</span></div>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, deleteDoc, getDocs, query, orderBy, onSnapshot, enableIndexedDbPersistence, updateDoc } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+
+        // Your Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyARoSePyeOhlf9_0DSNMIQGOuDEhH8KyoA",
+            authDomain: "pes-point-gaming.firebaseapp.com",
+            projectId: "pes-point-gaming",
+            storageBucket: "pes-point-gaming.firebasestorage.app",
+            messagingSenderId: "244130466467",
+            appId: "1:244130466467:web:db6113926028d972448d16"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        enableIndexedDbPersistence(db).catch(err => console.log("Offline persistence failed:", err));
+
+        // Global state
+        let settings = {single: 3.33, multi: 6.67};
+        let consoles = ['PS5-1', 'PS5-2'];
+        let monthlyPackages = [{name: 'Monthly Pass', price: 3999, hours: 1}];
+        let discounts = [{name: '1 Hour+', hours: 1, percent: 10}, {name: '2 Hours+', hours: 2, percent: 20}];
+        let activeSessions = {};
+        let transactions = [];
+        let logoImage = '';
+        let adminPass = 'Pespoint26';
+        let currentBillSession = null;
+        let revenueChart = null;
+        let currentPeriod = 'daily';
+        let timerInterval = null;
+        let editingTransactionId = null;
+        let currentFilter = 'all';
+
+        async function loadFromFirestore() {
+            try {
+                document.getElementById('loadingOverlay').style.display = 'flex';
+                
+                const settingsDoc = await getDoc(doc(db, 'config', 'settings'));
+                if (settingsDoc.exists()) settings = settingsDoc.data();
+                else await setDoc(doc(db, 'config', 'settings'), settings);
+
+                const consolesSnapshot = await getDocs(collection(db, 'consoles'));
+                if (!consolesSnapshot.empty) {
+                    consoles = consolesSnapshot.docs.map(d => d.data().name);
+                } else {
+                    for (const c of consoles) await addDoc(collection(db, 'consoles'), {name: c});
+                }
+
+                const packagesSnapshot = await getDocs(collection(db, 'packages'));
+                if (!packagesSnapshot.empty) {
+                    monthlyPackages = packagesSnapshot.docs.map(d => ({id: d.id, ...d.data()}));
+                } else {
+                    for (const p of monthlyPackages) await addDoc(collection(db, 'packages'), p);
+                }
+
+                const discountsSnapshot = await getDocs(collection(db, 'discounts'));
+                if (!discountsSnapshot.empty) {
+                    discounts = discountsSnapshot.docs.map(d => ({id: d.id, ...d.data()}));
+                } else {
+                    for (const d of discounts) await addDoc(collection(db, 'discounts'), d);
+                }
+
+                const logoDoc = await getDoc(doc(db, 'config', 'logo'));
+                if (logoDoc.exists()) logoImage = logoDoc.data().image || '';
+                else await setDoc(doc(db, 'config', 'logo'), {image: ''});
+
+                const adminDoc = await getDoc(doc(db, 'config', 'admin'));
+                if (adminDoc.exists()) adminPass = adminDoc.data().password;
+                else await setDoc(doc(db, 'config', 'admin'), {password: adminPass});
+
+                setupRealtimeListeners();
+                startTimer();
+                applyLogo();
+                renderAll();
+                document.getElementById('loadingOverlay').style.display = 'none';
+            } catch (e) {
+                console.error('Load error:', e);
+                document.getElementById('loadingOverlay').style.display = 'none';
+                showToast('Error loading data!', true);
+            }
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (Object.keys(activeSessions).length > 0) renderSessions();
+            }, 1000);
+        }
+
+        function setupRealtimeListeners() {
+            onSnapshot(collection(db, 'activeSessions'), (snapshot) => {
+                activeSessions = {};
+                snapshot.docs.forEach(doc => { activeSessions[doc.id] = doc.data(); });
+                renderSessions();
+                updateStats();
+            });
+
+            onSnapshot(query(collection(db, 'transactions'), orderBy('time', 'desc')), (snapshot) => {
+                transactions = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+                renderTxns();
+                updateStats();
+                if (document.getElementById('adminPanel').style.display === 'block') {
+                    updateChart();
+                    renderStatement();
+                }
+            });
+        }
+
+        async function saveLogoToFirestore() {
+            await setDoc(doc(db, 'config', 'logo'), {image: logoImage});
+        }
+
+        async function addConsoleToFirestore(name) {
+            await addDoc(collection(db, 'consoles'), {name});
+            consoles.push(name);
+            renderConsoleSelect();
+            renderAdminData();
+        }
+
+        async function removeConsoleFromFirestore(name) {
+            const snapshot = await getDocs(collection(db, 'consoles'));
+            for (const doc of snapshot.docs) {
+                if (doc.data().name === name) { await deleteDoc(doc.ref); break; }
+            }
+            consoles = consoles.filter(c => c !== name);
+            renderConsoleSelect();
+            renderAdminData();
+        }
+
+        async function addPackageToFirestore(pkg) {
+            await addDoc(collection(db, 'packages'), pkg);
+            await refreshPackages();
+        }
+
+        async function removePackageFromFirestore(id) {
+            await deleteDoc(doc(db, 'packages', id));
+            await refreshPackages();
+        }
+
+        async function refreshPackages() {
+            const snapshot = await getDocs(collection(db, 'packages'));
+            monthlyPackages = snapshot.docs.map(d => ({id: d.id, ...d.data()}));
+            renderAdminData();
+        }
+
+        async function addDiscountToFirestore(discount) {
+            await addDoc(collection(db, 'discounts'), discount);
+            await refreshDiscounts();
+        }
+
+        async function removeDiscountFromFirestore(id) {
+            await deleteDoc(doc(db, 'discounts', id));
+            await refreshDiscounts();
+        }
+
+        async function refreshDiscounts() {
+            const snapshot = await getDocs(collection(db, 'discounts'));
+            discounts = snapshot.docs.map(d => ({id: d.id, ...d.data()}));
+            renderAdminData();
+        }
+
+        async function startSessionFirestore(consoleId, session) {
+            await setDoc(doc(db, 'activeSessions', consoleId), session);
+        }
+
+        async function endSessionFirestore(consoleId) {
+            await deleteDoc(doc(db, 'activeSessions', consoleId));
+        }
+
+        async function saveTransactionFirestore(txn) {
+            await addDoc(collection(db, 'transactions'), txn);
+        }
+
+        async function deleteTransactionFirestore(id) {
+            await deleteDoc(doc(db, 'transactions', id));
+            showToast('Transaction deleted!');
+        }
+
+        async function updateTransactionFirestore(id, updates) {
+            await updateDoc(doc(db, 'transactions', id), updates);
+            showToast('Transaction updated!');
+        }
+
+        async function markAsPaidFirestore(id) {
+            await updateDoc(doc(db, 'transactions', id), {status: 'paid'});
+            showToast('Marked as paid!');
+        }
+
+        async function resetAllFirestore() {
+            const collections = ['activeSessions', 'transactions', 'consoles', 'packages', 'discounts'];
+            for (const col of collections) {
+                const snapshot = await getDocs(collection(db, col));
+                for (const doc of snapshot.docs) await deleteDoc(doc.ref);
+            }
+            
+            settings = {single: 3.33, multi: 6.67};
+            await setDoc(doc(db, 'config', 'settings'), settings);
+            
+            consoles = ['PS5-1', 'PS5-2'];
+            for (const c of consoles) await addDoc(collection(db, 'consoles'), {name: c});
+            
+            monthlyPackages = [{name: 'Monthly Pass', price: 3999, hours: 1}];
+            for (const p of monthlyPackages) await addDoc(collection(db, 'packages'), p);
+            
+            discounts = [{name: '1 Hour+', hours: 1, percent: 10}, {name: '2 Hours+', hours: 2, percent: 20}];
+            for (const d of discounts) await addDoc(collection(db, 'discounts'), d);
+            
+            logoImage = '';
+            await setDoc(doc(db, 'config', 'logo'), {image: ''});
+            
+            showToast('Reset complete!');
+        }
+
+        function formatTime(s) {
+            if (s < 0) s = 0;
+            let h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+            return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
+        }
+
+        function formatDateTime(ts) {
+            return new Date(ts).toLocaleString('en-US', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'});
+        }
+
+        function showToast(m, e = false) {
+            let t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = m;
+            t.className = 'toast' + (e ? ' error' : '');
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function applyLogo() {
+            let lp = document.getElementById('logoPreview');
+            if (logoImage) {
+                lp.innerHTML = `<img src="${logoImage}" style="width:100%;height:100%;object-fit:contain">`;
+            } else {
+                lp.innerHTML = '';
+            }
+        }
+
+        function updateStats() {
+            let today = new Date().toDateString();
+            let todayTxns = transactions.filter(t => new Date(t.time).toDateString() === today);
+            let paidToday = todayTxns.filter(t => t.status !== 'pending').reduce((s, t) => s + t.amount, 0);
+            let pendingToday = todayTxns.filter(t => t.status === 'pending').reduce((s, t) => s + t.amount, 0);
+            let thisMonth = new Date().getMonth(), thisYear = new Date().getFullYear();
+            let monthTxns = transactions.filter(t => {
+                let d = new Date(t.time);
+                return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+            });
+            let paidMonth = monthTxns.filter(t => t.status !== 'pending').reduce((s, t) => s + t.amount, 0);
+            
+            document.getElementById('todaySales').textContent = '₹' + paidToday;
+            document.getElementById('activeCount').textContent = Object.keys(activeSessions).length;
+            document.getElementById('pendingAmount').textContent = '₹' + pendingToday;
+            document.getElementById('totalRevenue').textContent = '₹' + transactions.filter(t => t.status !== 'pending').reduce((s, t) => s + t.amount, 0);
+            document.getElementById('monthRevenue').textContent = '₹' + paidMonth;
+        }
+
+        function renderAll() {
+            updateStats();
+            renderConsoleSelect();
+            renderSessions();
+            renderTxns();
+        }
+
+        function renderConsoleSelect() {
+            let s = document.getElementById('consoleSelect');
+            let cur = s.value;
+            s.innerHTML = '';
+            consoles.forEach(c => {
+                let o = document.createElement('option');
+                o.value = c;
+                o.textContent = c;
+                s.appendChild(o);
+            });
+            if (cur && consoles.includes(cur)) s.value = cur;
+        }
+
+        function renderSessions() {
+            let h = '';
+            for (let c in activeSessions) {
+                let s = activeSessions[c];
+                let e = Math.floor((Date.now() - s.start) / 1000);
+                let r = settings[s.mode];
+                let a = Math.ceil((e / 60) * r);
+                if (s.type === 'monthly') a = 0;
+                else if (s.discountPercent > 0) a = Math.ceil(a * (1 - s.discountPercent / 100));
+                
+                h += `<div class="session-item">
+                    <div class="session-header"><span class="session-console">${c}</span><span>Start: ${formatDateTime(s.start)}</span></div>
+                    <div><b>${s.name}</b> ${s.type === 'monthly' ? '<span class="member-badge">Monthly</span>' : ''} ${s.discountPercent > 0 ? '<span class="discount-badge">-' + s.discountPercent + '%</span>' : ''} (${s.mode})</div>
+                    <div class="timer-display">${formatTime(e)}</div>
+                    <div class="session-details"><span>${s.type === 'monthly' ? 'Monthly' : 'Rate: ₹' + r + '/min'}</span><span>${s.type === 'monthly' ? 'Unlimited' : '₹' + a}</span></div>
+                    <button class="btn-end" data-console="${c}">End Session</button>
+                </div>`;
+            }
+            document.getElementById('activeSessionsList').innerHTML = h || '<div class="empty-state"><i class="fas fa-gamepad"></i><p>No active sessions</p></div>';
+            document.querySelectorAll('.btn-end').forEach(b => b.onclick = () => endSession(b.dataset.console));
+        }
+
+        function renderTxns() {
+            let today = new Date().toDateString();
+            let todayTxns = transactions.filter(t => new Date(t.time).toDateString() === today);
+            
+            if (currentFilter === 'paid') todayTxns = todayTxns.filter(t => t.status !== 'pending');
+            else if (currentFilter === 'pending') todayTxns = todayTxns.filter(t => t.status === 'pending');
+            
+            let h = '';
+            todayTxns.slice(0, 15).forEach(t => {
+                const isPending = t.status === 'pending';
+                h += `<div class="transaction-item">
+                    <div>
+                        <b>${t.playerName}</b> ${isPending ? '<span class="pending-badge">PENDING</span>' : '<span class="paid-badge">PAID</span>'}
+                        <br><small>${t.console} • ${t.mode} • ${t.duration}</small>
+                    </div>
+                    <div>
+                        <div class="txn-amount ${isPending ? 'txn-pending' : ''}">₹${t.amount}</div>
+                        ${isPending ? `<button class="icon-btn-paid" onclick="window.markAsPaid('${t.id}')" style="margin-top:5px"><i class="fas fa-check-circle"></i> Mark Paid</button>` : ''}
+                    </div>
+                </div>`;
+            });
+            document.getElementById('transactionsList').innerHTML = h || '<div class="empty-state"><i class="fas fa-receipt"></i><p>No transactions</p></div>';
+        }
+
+        async function startSession() {
+            let n = document.getElementById('playerName').value.trim();
+            if (!n) { showToast('Enter name!', true); return; }
+            let c = document.getElementById('consoleSelect').value;
+            if (activeSessions[c]) { showToast(c + ' occupied!', true); return; }
+            let m = document.getElementById('modeSelect').value;
+            let type = document.getElementById('customerType').value;
+            let session = { name: n, mode: m, type: type, discountPercent: 0, discountName: '', start: Date.now() };
+            await startSessionFirestore(c, session);
+            document.getElementById('playerName').value = '';
+            showToast('Started on ' + c);
+        }
+
+        function endSession(c) {
+            let s = activeSessions[c];
+            if (!s) return;
+            
+            let endTime = Date.now();
+            let durationSec = Math.floor((endTime - s.start) / 1000);
+            let minutes = Math.ceil(durationSec / 60);
+            let hoursPlayed = durationSec / 3600;
+            let rate = settings[s.mode];
+            let amount = s.type === 'walkin' ? Math.ceil(minutes * rate) : 0;
+            
+            currentBillSession = {...s, consoleId: c, endTime, durationSec, minutes, hoursPlayed, rate, amount, finalAmount: amount};
+            
+            let h = `
+                <div style="text-align:center;margin-bottom:20px">
+                    <h3>${s.name}</h3>
+                    <p>${c} • ${s.mode} ${s.type === 'monthly' ? '• Monthly' : ''}</p>
+                </div>
+                <div style="background:#0f172a;padding:20px;border-radius:14px">
+                    <div class="bill-row"><span>Start:</span><span>${formatDateTime(s.start)}</span></div>
+                    <div class="bill-row"><span>End:</span><span>${formatDateTime(endTime)}</span></div>
+                    <div class="bill-row"><span>Duration:</span><span>${formatTime(durationSec)} (${minutes} min / ${hoursPlayed.toFixed(2)} hrs)</span></div>
+            `;
+            
+            if (s.type === 'walkin') {
+                h += `<div class="bill-row"><span>Rate:</span><span>₹${rate}/min</span></div>`;
+                h += `<div class="bill-row"><span>Base Amount:</span><span>₹${amount}</span></div>`;
+                h += `
+                    <div class="discount-input-group">
+                        <label style="color:#94a3b8">Discount (₹):</label>
+                        <input type="number" id="manualDiscountInput" min="0" max="${amount}" value="0" step="1" style="width:120px">
+                        <span>₹</span>
+                    </div>
+                    <div class="bill-row"><span>Final Amount:</span><span id="finalAmountDisplay">₹${amount}</span></div>
+                `;
+            }
+            
+            // Payment Status Radio
+            h += `
+                <div class="payment-status">
+                    <label><input type="radio" name="paymentStatus" value="paid" checked> <i class="fas fa-check-circle" style="color:#10b981"></i> Paid</label>
+                    <label><input type="radio" name="paymentStatus" value="pending"> <i class="fas fa-clock" style="color:#f59e0b"></i> Pending</label>
+                </div>
+            `;
+            
+            h += `<div class="bill-total"><span>TOTAL</span><span id="totalAmountDisplay">${s.type === 'monthly' ? 'Monthly Pass' : '₹' + amount}</span></div></div>`;
+            
+            document.getElementById('billContent').innerHTML = h;
+            
+            if (s.type === 'walkin') {
+                const discountInput = document.getElementById('manualDiscountInput');
+                const finalDisplay = document.getElementById('finalAmountDisplay');
+                const totalDisplay = document.getElementById('totalAmountDisplay');
+                
+                const updateTotal = () => {
+                    const discountAmount = parseFloat(discountInput.value) || 0;
+                    const finalAmount = Math.max(0, amount - discountAmount);
+                    currentBillSession.discountAmount = discountAmount;
+                    currentBillSession.finalAmount = finalAmount;
+                    finalDisplay.textContent = `₹${finalAmount}`;
+                    totalDisplay.textContent = `₹${finalAmount}`;
+                };
+                
+                discountInput.addEventListener('input', updateTotal);
+                updateTotal();
+            }
+            
+            document.getElementById('billModal').classList.add('active');
+        }
+
+        async function saveBill() {
+            if (!currentBillSession) return;
+            let s = currentBillSession;
+            
+            const finalAmount = s.type === 'monthly' ? 0 : (s.finalAmount || s.amount);
+            const discountAmount = s.discountAmount || 0;
+            const paymentStatus = document.querySelector('input[name="paymentStatus"]:checked')?.value || 'paid';
+            
+            const txn = {
+                playerName: s.name,
+                console: s.consoleId,
+                mode: s.mode,
+                type: s.type,
+                discountAmount: discountAmount,
+                duration: formatTime(s.durationSec),
+                minutes: s.minutes,
+                hours: s.hoursPlayed.toFixed(2),
+                amount: finalAmount,
+                status: paymentStatus,
+                time: Date.now()
+            };
+            
+            await saveTransactionFirestore(txn);
+            await endSessionFirestore(s.consoleId);
+            document.getElementById('billModal').classList.remove('active');
+            
+            if (paymentStatus === 'paid') {
+                showToast('Paid ₹' + finalAmount);
+            } else {
+                showToast('Saved as pending - ₹' + finalAmount);
+            }
+        }
+
+        function renderAdminData() {
+            let h = '';
+            consoles.forEach(c => {
+                h += `<div class="console-item"><span>${c}</span>${consoles.length > 1 ? `<button class="icon-btn" onclick="window.removeConsole('${c}')"><i class="fas fa-trash"></i></button>` : ''}</div>`;
+            });
+            document.getElementById('consoleListAdmin').innerHTML = h;
+            
+            h = '';
+            monthlyPackages.forEach(p => {
+                h += `<div class="package-item"><span>${p.name} - ₹${p.price} (${p.hours}hr/day)</span><button class="icon-btn" onclick="window.removePackage('${p.id}')"><i class="fas fa-trash"></i></button></div>`;
+            });
+            document.getElementById('monthlyPackageList').innerHTML = h;
+            
+            h = '';
+            discounts.sort((a, b) => a.hours - b.hours).forEach(d => {
+                h += `<div class="discount-item"><span>${d.name} - ${d.hours}hr+ → ${d.percent}% OFF</span><button class="icon-btn" onclick="window.removeDiscount('${d.id}')"><i class="fas fa-trash"></i></button></div>`;
+            });
+            document.getElementById('discountList').innerHTML = h;
+            
+            renderStatementYears();
+        }
+
+        function renderStatementYears() {
+            let years = [...new Set(transactions.map(t => new Date(t.time).getFullYear()))];
+            let s = document.getElementById('statementYear');
+            if (years.length === 0) years = [new Date().getFullYear()];
+            s.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+            document.getElementById('statementMonth').value = new Date().getMonth();
+        }
+
+        function renderStatement() {
+            let m = parseInt(document.getElementById('statementMonth').value);
+            let y = parseInt(document.getElementById('statementYear').value);
+            let monthTxns = transactions.filter(t => {
+                let d = new Date(t.time);
+                return d.getMonth() === m && d.getFullYear() === y;
+            });
+            
+            let total = monthTxns.filter(t => t.status !== 'pending').reduce((s, t) => s + t.amount, 0);
+            let pendingTotal = monthTxns.filter(t => t.status === 'pending').reduce((s, t) => s + t.amount, 0);
+            let playerMap = {};
+            monthTxns.forEach(t => {
+                if (!playerMap[t.playerName]) playerMap[t.playerName] = {count: 0, total: 0, hours: 0};
+                playerMap[t.playerName].count++;
+                if (t.status !== 'pending') playerMap[t.playerName].total += t.amount;
+                playerMap[t.playerName].hours += parseFloat(t.hours) || 0;
+            });
+            
+            let h = `<h4>${new Date(y, m).toLocaleString('default', {month: 'long'})} ${y} - Paid: ₹${total} | Pending: ₹${pendingTotal}</h4>
+                <table class="statement-table">
+                    <tr><th>Player</th><th>Console</th><th>Mode</th><th>Minutes</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr>`;
+            
+            monthTxns.sort((a, b) => b.time - a.time).forEach(t => {
+                let date = new Date(t.time);
+                let dateStr = `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()} ${date.getHours()}:${String(date.getMinutes()).padStart(2,'0')}`;
+                const isPending = t.status === 'pending';
+                h += `<tr>
+                    <td>${t.playerName}</td>
+                    <td>${t.console}</td>
+                    <td>${t.mode}</td>
+                    <td>${t.minutes}</td>
+                    <td style="color:${isPending ? '#f59e0b' : '#10b981'}">₹${t.amount}</td>
+                    <td>${isPending ? '<span class="pending-badge">PENDING</span>' : '<span class="paid-badge">PAID</span>'}</td>
+                    <td>${dateStr}</td>
+                    <td class="action-buttons">
+                        ${isPending ? `<button class="icon-btn-paid" onclick="window.markAsPaid('${t.id}')"><i class="fas fa-check-circle"></i></button>` : ''}
+                        <button class="icon-btn-edit" onclick="window.editTransaction('${t.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="icon-btn" onclick="window.deleteTransaction('${t.id}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+            h += '</table>';
+            
+            document.getElementById('statementContent').innerHTML = h || '<p style="color:#94a3b8">No transactions this month</p>';
+            document.getElementById('totalCustomers').textContent = Object.keys(playerMap).length;
+            
+            let durations = monthTxns.map(t => t.minutes);
+            document.getElementById('avgDuration').textContent = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) + 'm' : '0m';
+        }
+
+        function updateChart() {
+            let data = [], labels = [], now = new Date(), period = currentPeriod;
+            
+            if (period === 'daily') {
+                for (let i = 6; i >= 0; i--) {
+                    let d = new Date(now); d.setDate(now.getDate() - i);
+                    labels.push(d.toLocaleDateString('en-US', {weekday: 'short'}));
+                    data.push(transactions.filter(t => new Date(t.time).toDateString() === d.toDateString() && t.status !== 'pending').reduce((s, t) => s + t.amount, 0));
+                }
+            } else if (period === 'weekly') {
+                for (let i = 3; i >= 0; i--) {
+                    let ws = new Date(now); ws.setDate(now.getDate() - (i * 7));
+                    let we = new Date(ws); we.setDate(ws.getDate() + 6);
+                    labels.push('W' + (4 - i));
+                    data.push(transactions.filter(t => { let tt = new Date(t.time); return tt >= ws && tt <= we && t.status !== 'pending'; }).reduce((s, t) => s + t.amount, 0));
+                }
+            } else if (period === 'monthly') {
+                let months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                for (let i = 5; i >= 0; i--) {
+                    let mt = new Date(now); mt.setMonth(now.getMonth() - i);
+                    labels.push(months[mt.getMonth()]);
+                    data.push(transactions.filter(t => { let tt = new Date(t.time); return tt.getMonth() === mt.getMonth() && tt.getFullYear() === mt.getFullYear() && t.status !== 'pending'; }).reduce((s, t) => s + t.amount, 0));
+                }
+            } else {
+                for (let i = 4; i >= 0; i--) {
+                    let y = now.getFullYear() - i;
+                    labels.push(y.toString());
+                    data.push(transactions.filter(t => new Date(t.time).getFullYear() === y && t.status !== 'pending').reduce((s, t) => s + t.amount, 0));
+                }
+            }
+            
+            let ctx = document.getElementById('revenueChart')?.getContext('2d');
+            if (ctx) {
+                if (revenueChart) revenueChart.destroy();
+                revenueChart = new Chart(ctx, { type: 'bar', data: {labels, datasets: [{label: 'Revenue (₹)', data, backgroundColor: '#6366f1', borderRadius: 8}]}, options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}}});
+            }
+        }
+
+        function openAdmin() {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminPass').value = '';
+            document.getElementById('adminModal').classList.add('active');
+        }
+
+        async function login() {
+            if (document.getElementById('adminPass').value === adminPass) {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('singleRate').value = settings.single;
+                document.getElementById('multiRate').value = settings.multi;
+                
+                let ap = document.getElementById('adminLogoPreview');
+                if (logoImage) {
+                    ap.innerHTML = `<img src="${logoImage}" style="width:100%;height:100%;object-fit:contain">`;
+                } else {
+                    ap.innerHTML = '<span style="color:#94a3b8;font-size:14px">No Logo</span>';
+                }
+                
+                renderAdminData();
+                updateChart();
+                renderStatement();
+            } else {
+                showToast('Wrong password!', true);
+            }
+        }
+
+        async function saveRates() {
+            settings = {
+                single: parseFloat(document.getElementById('singleRate').value) || 3.33,
+                multi: parseFloat(document.getElementById('multiRate').value) || 6.67
+            };
+            await setDoc(doc(db, 'config', 'settings'), settings);
+            renderAll();
+            showToast('Rates saved!');
+        }
+
+        async function saveLogo() {
+            let file = document.getElementById('logoUpload').files[0];
+            
+            if (file) {
+                let r = new FileReader();
+                r.onload = async function(e) {
+                    logoImage = e.target.result;
+                    await saveLogoToFirestore();
+                    applyLogo();
+                    
+                    let ap = document.getElementById('adminLogoPreview');
+                    ap.innerHTML = `<img src="${logoImage}" style="width:100%;height:100%;object-fit:contain">`;
+                    
+                    showToast('Logo saved!');
+                };
+                r.readAsDataURL(file);
+            } else {
+                if (logoImage) {
+                    showToast('Logo already set!');
+                } else {
+                    showToast('Select an image!', true);
+                }
+            }
+        }
+
+        async function removeLogo() {
+            logoImage = '';
+            await saveLogoToFirestore();
+            applyLogo();
+            document.getElementById('adminLogoPreview').innerHTML = '<span style="color:#94a3b8;font-size:14px">No Logo</span>';
+            showToast('Logo removed!');
+        }
+
+        async function changePass() {
+            let n = document.getElementById('newPass').value, c = document.getElementById('confirmPass').value;
+            if (!n) { showToast('Enter password!', true); return; }
+            if (n !== c) { showToast('Mismatch!', true); return; }
+            adminPass = n;
+            await setDoc(doc(db, 'config', 'admin'), {password: adminPass});
+            showToast('Password changed!');
+        }
+
+        function exportStatement() {
+            let m = parseInt(document.getElementById('statementMonth').value), y = parseInt(document.getElementById('statementYear').value);
+            let monthTxns = transactions.filter(t => { let d = new Date(t.time); return d.getMonth() === m && d.getFullYear() === y; });
+            let csv = 'Player,Console,Mode,Type,Discount,Duration,Minutes,Hours,Amount,Status,Date\n';
+            monthTxns.forEach(t => { csv += `${t.playerName},${t.console},${t.mode},${t.type},${t.discountAmount || 0},${t.duration},${t.minutes},${t.hours || 0},${t.amount},${t.status || 'paid'},${new Date(t.time).toLocaleString()}\n`; });
+            let blob = new Blob([csv], {type: 'text/csv'});
+            let a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `statement_${y}_${m + 1}.csv`;
+            a.click();
+            showToast('Exported!');
+        }
+
+        // Edit Transaction
+        window.editTransaction = (id) => {
+            const txn = transactions.find(t => t.id === id);
+            if (!txn) return;
+            
+            editingTransactionId = id;
+            
+            document.getElementById('editPlayerName').value = txn.playerName || '';
+            document.getElementById('editConsole').value = txn.console || '';
+            document.getElementById('editMode').value = txn.mode || 'single';
+            document.getElementById('editMinutes').value = txn.minutes || 0;
+            document.getElementById('editDiscount').value = txn.discountAmount || 0;
+            document.getElementById('editAmount').value = txn.amount || 0;
+            document.getElementById('editStatus').value = txn.status || 'paid';
+            
+            const rate = txn.minutes > 0 ? ((txn.amount + (txn.discountAmount || 0)) / txn.minutes).toFixed(2) : 0;
+            document.getElementById('editRate').value = rate;
+            
+            const date = new Date(txn.time);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            document.getElementById('editDateTime').value = `${year}-${month}-${day}T${hours}:${minutes}`;
+            
+            document.getElementById('editTransactionModal').classList.add('active');
+        };
+
+        window.deleteTransaction = async (id) => {
+            if (confirm('Delete this transaction?')) {
+                await deleteTransactionFirestore(id);
+            }
+        };
+
+        window.markAsPaid = async (id) => {
+            await markAsPaidFirestore(id);
+        };
+
+        async function saveEditedTransaction() {
+            if (!editingTransactionId) return;
+            
+            const playerName = document.getElementById('editPlayerName').value.trim();
+            const consoleName = document.getElementById('editConsole').value.trim();
+            const mode = document.getElementById('editMode').value;
+            const minutes = parseInt(document.getElementById('editMinutes').value) || 0;
+            const discountAmount = parseFloat(document.getElementById('editDiscount').value) || 0;
+            let amount = parseFloat(document.getElementById('editAmount').value) || 0;
+            const dateTime = document.getElementById('editDateTime').value;
+            const status = document.getElementById('editStatus').value;
+            
+            if (!playerName) { showToast('Player name required!', true); return; }
+            
+            const time = dateTime ? new Date(dateTime).getTime() : Date.now();
+            const hoursPlayed = minutes / 60;
+            
+            const updates = {
+                playerName,
+                console: consoleName,
+                mode,
+                minutes,
+                discountAmount,
+                amount,
+                hours: hoursPlayed.toFixed(2),
+                duration: formatTime(minutes * 60),
+                status,
+                time
+            };
+            
+            await updateTransactionFirestore(editingTransactionId, updates);
+            document.getElementById('editTransactionModal').classList.remove('active');
+            editingTransactionId = null;
+        }
+
+        window.removeConsole = async (c) => {
+            if (consoles.length <= 1) { showToast('Need at least 1!', true); return; }
+            if (activeSessions[c]) { showToast('Occupied!', true); return; }
+            await removeConsoleFromFirestore(c);
+            showToast(c + ' removed!');
+        };
+        window.removePackage = async (id) => { await removePackageFromFirestore(id); showToast('Removed!'); };
+        window.removeDiscount = async (id) => { await removeDiscountFromFirestore(id); showToast('Removed!'); };
+
+        loadFromFirestore();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('adminBtn').onclick = openAdmin;
+            document.getElementById('loginBtn').onclick = login;
+            document.getElementById('saveRatesBtn').onclick = saveRates;
+            document.getElementById('addConsoleBtn').onclick = async () => {
+                let n = document.getElementById('newConsoleName').value.trim();
+                if (!n) { showToast('Enter name!', true); return; }
+                if (consoles.includes(n)) { showToast('Exists!', true); return; }
+                await addConsoleToFirestore(n);
+                document.getElementById('newConsoleName').value = '';
+                showToast(n + ' added!');
+            };
+            document.getElementById('addPackageBtn').onclick = async () => {
+                let n = document.getElementById('packageName').value.trim(), p = parseInt(document.getElementById('packagePrice').value), h = parseInt(document.getElementById('packageHours').value);
+                if (!n || !p) { showToast('Enter details!', true); return; }
+                await addPackageToFirestore({name: n, price: p, hours: h || 1});
+                document.getElementById('packageName').value = document.getElementById('packagePrice').value = '';
+                showToast('Package added!');
+            };
+            document.getElementById('addDiscountBtn').onclick = async () => {
+                let n = document.getElementById('discountName').value.trim(), h = parseFloat(document.getElementById('discountHours').value), p = parseInt(document.getElementById('discountPercent').value);
+                if (!n || !h || !p) { showToast('Enter all fields!', true); return; }
+                await addDiscountToFirestore({name: n, hours: h, percent: p});
+                document.getElementById('discountName').value = document.getElementById('discountHours').value = document.getElementById('discountPercent').value = '';
+                showToast('Discount added!');
+            };
+            document.getElementById('saveBrandingBtn').onclick = saveLogo;
+            document.getElementById('removeLogoBtn').onclick = removeLogo;
+            document.getElementById('changePassBtn').onclick = changePass;
+            document.getElementById('resetBtn').onclick = async () => {
+                if (confirm('DELETE ALL DATA? This cannot be undone!')) { 
+                    await resetAllFirestore(); 
+                    document.getElementById('adminModal').classList.remove('active'); 
+                    applyLogo();
+                    renderAll();
+                }
+            };
+            document.getElementById('logoutBtn').onclick = () => document.getElementById('adminModal').classList.remove('active');
+            document.getElementById('startSessionBtn').onclick = startSession;
+            document.getElementById('modeSelect').onchange = function() {
+                if (document.getElementById('customerType').value === 'walkin') document.getElementById('ratePerMinDisplay').textContent = '₹' + settings[this.value].toFixed(2) + '/min';
+            };
+            document.getElementById('customerType').onchange = function() {
+                if (this.value === 'monthly') document.getElementById('ratePerMinDisplay').textContent = 'Monthly Pass';
+                else document.getElementById('ratePerMinDisplay').textContent = '₹' + settings[document.getElementById('modeSelect').value].toFixed(2) + '/min';
+            };
+            
+            // Bill modal - changed from Mark Paid to Save Bill
+            document.getElementById('saveBillBtn').onclick = saveBill;
+            document.getElementById('printBillBtn').onclick = () => window.print();
+            
+            document.getElementById('exportStatementBtn').onclick = exportStatement;
+            document.getElementById('statementMonth').onchange = renderStatement;
+            document.getElementById('statementYear').onchange = renderStatement;
+            
+            // Filter buttons
+            document.querySelectorAll('.status-filter-btn').forEach(btn => {
+                btn.onclick = function() {
+                    document.querySelectorAll('.status-filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    renderTxns();
+                };
+            });
+            
+            // Edit modal
+            document.getElementById('saveEditBtn').onclick = saveEditedTransaction;
+            document.getElementById('cancelEditBtn').onclick = () => {
+                document.getElementById('editTransactionModal').classList.remove('active');
+                editingTransactionId = null;
+            };
+            
+            // Rate auto-calculate
+            document.getElementById('editRate').oninput = function() {
+                const minutes = parseInt(document.getElementById('editMinutes').value) || 0;
+                const rate = parseFloat(this.value) || 0;
+                const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
+                const amount = Math.max(0, Math.ceil(minutes * rate) - discount);
+                document.getElementById('editAmount').value = amount;
+            };
+            document.getElementById('editMinutes').oninput = function() {
+                const minutes = parseInt(this.value) || 0;
+                const rate = parseFloat(document.getElementById('editRate').value) || 0;
+                const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
+                const amount = Math.max(0, Math.ceil(minutes * rate) - discount);
+                document.getElementById('editAmount').value = amount;
+            };
+            document.getElementById('editDiscount').oninput = function() {
+                const minutes = parseInt(document.getElementById('editMinutes').value) || 0;
+                const rate = parseFloat(document.getElementById('editRate').value) || 0;
+                const discount = parseFloat(this.value) || 0;
+                const amount = Math.max(0, Math.ceil(minutes * rate) - discount);
+                document.getElementById('editAmount').value = amount;
+            };
+            
+            document.querySelectorAll('.close-btn').forEach(b => b.onclick = function() { this.closest('.modal').classList.remove('active'); });
+            document.querySelectorAll('.modal').forEach(m => m.onclick = function(e) { if (e.target === this) this.classList.remove('active'); });
+            document.querySelectorAll('.tab-btn').forEach(b => b.onclick = function() {
+                document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab + 'Tab').classList.add('active');
+                if (this.dataset.tab === 'dashboard') updateChart();
+                if (this.dataset.tab === 'statements') renderStatement();
+            });
+            document.querySelectorAll('.graph-btn').forEach(b => b.onclick = function() {
+                document.querySelectorAll('.graph-btn').forEach(g => g.classList.remove('active'));
+                this.classList.add('active');
+                currentPeriod = this.dataset.period;
+                updateChart();
+            });
+            document.getElementById('logoUpload').onchange = function(e) {
+                if (this.files[0]) {
+                    let r = new FileReader();
+                    r.onload = function(ev) { 
+                        document.getElementById('adminLogoPreview').innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:contain">`; 
+                    };
+                    r.readAsDataURL(this.files[0]);
+                }
+            };
+        });
+    </script>
+</body>
+</html>
